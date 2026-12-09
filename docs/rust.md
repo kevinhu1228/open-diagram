@@ -1,15 +1,33 @@
 # Rust
 
+open-diagram also comes as a Rust library, a command and an MCP server. They read the same JSON and Mermaid as the Python package and draw the same SVG, byte for byte. TJ Challstrom wrote the Rust version. Its code is in [rust/](../rust).
+
+Each part needs Rust 1.100 or later.
+
 ```bash
-cargo add open-diagram-rs
+cargo add open-diagram --git https://github.com/lukendeasy/open-diagram                    # the library
+cargo install open-diagram-cli --git https://github.com/lukendeasy/open-diagram --locked   # the open-diagram command
+cargo install open-diagram-mcp --git https://github.com/lukendeasy/open-diagram --locked   # the MCP server
 ```
 
-The library crate is `open-diagram-rs`, imported as `open_diagram_rs`. It needs Rust 1.100 or later.
+## The command and the MCP server
+
+The Rust `open-diagram` command has the same commands and options as the Python one, described in [cli.md](cli.md), with two differences: it reads JSON and Mermaid files but not Python scripts, and it has no `mcp` command. The MCP server is a separate command, `open-diagram-mcp`, with the same five tools, the same `--out` and `--icons` options, and the same `OPEN_DIAGRAM_OUT` and `OPEN_DIAGRAM_ICONS` variables. To add it to Claude Code:
+
+```bash
+claude mcp add open-diagram -- open-diagram-mcp
+```
+
+For the other setups in [agents.md](agents.md), use `open-diagram-mcp` as the command and leave `open-diagram` and `mcp` out of the arguments.
+
+## The library
+
+The library crate is `open-diagram`, imported as `open_diagram`.
 
 You build a picture by creating blocks, placing each one on a `Diagram`, and linking them. `render` lays everything out and returns the SVG along with any layout problems:
 
 ```rust
-use open_diagram_rs::{Diagram, DiagramError, LinkSpec, Panel, Tile, Tiles};
+use open_diagram::{Diagram, DiagramError, LinkSpec, Panel, Tile, Tiles};
 
 fn search() -> Result<Diagram, DiagramError> {
     let mut diagram = Diagram::new("How a search request is answered");
@@ -52,7 +70,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 To read the other formats instead, use `from_spec` or `load_spec` for JSON and `from_mermaid` or `load_mermaid` for Mermaid. `from_mermaid_with` also takes a routing. Their errors, `SpecError` and `MermaidError`, name the place of the mistake.
 
-## Blocks
+### Blocks
 
 | Type | What it draws |
 | --- | --- |
@@ -68,7 +86,7 @@ To read the other formats instead, use `from_spec` or `load_spec` for JSON and `
 
 Each of these converts into `Block` with `.into()`. `Panel::section` takes a `Block`.
 
-## Diagram methods
+### Diagram methods
 
 | Method | What it does |
 | --- | --- |
@@ -86,13 +104,13 @@ Each of these converts into `Block` with `.into()`. `Panel::section` takes a `Bl
 | `save(path, png, scale, strict)` | Writes `<path>.svg`, and `<path>.png` when `png` is true. With `strict`, it returns `SaveError::Layout` if problems remain, after writing the files |
 | `describe()` | Returns what the picture says in plain words. The SVG carries the same text in its `<desc>` element |
 
-## Right-angle lines
+### Right-angle lines
 
 `Diagram::new(title).routing("orthogonal")` draws every line the diagram routes itself as straight runs that meet at right angles, with slightly rounded corners. The default, `curved`, draws smooth curves. `routing_style()` returns the current setting.
 
 When two blocks face each other and their sides overlap, the line runs straight across. Lines that would share a gap each get their own track, 12 px apart where there is room, ordered so they cross as little as possible. A track stays between the stubs at its two ends. A line with `via_x` or `via_y` already turns at right angles, and graph blocks inside panels keep their own straight lines. The layout checks work the same way for both kinds of line.
 
-## States, colors and sizes
+### States, colors and sizes
 
 The states are Live, Being built, In trial, Planned and Retiring. To add your own, insert into `theme.statuses`, for example `theme.statuses.insert("pilot".into(), Status { ... })`.
 
@@ -102,6 +120,6 @@ Panels have a sloped top and tiles have a raised edge. Set the `Theme` fields `l
 
 No text is drawn smaller than the theme's minimum, 10 px. `Report.min_text` records the smallest size in the picture.
 
-## Example pictures
+### Example pictures
 
 `examples::pictures()` returns the builder of every picture in [docs/images](images). The test suite renders each one and compares it with the committed SVG. `examples::quickstart()` builds the search diagram from the README.

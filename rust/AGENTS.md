@@ -1,18 +1,22 @@
-# open-diagram-rs
+# AGENTS.md (Rust)
 
-Rust library and `open-diagram-rs` command. Every label is measured from the bundled Inter fonts, then the layout is checked. SVG bytes are deterministic.
+The Rust library, the `open-diagram` command and the `open-diagram-mcp` server. Every label is measured from the bundled Inter fonts, then the layout is checked. SVG bytes are deterministic and equal the Python package's.
+
+The rules both languages share, including when a change must land in Python and Rust together, are in the [root AGENTS.md](../AGENTS.md). This file adds the Rust-only rules.
 
 ## Change
 
-1. Edit the crates under `crates/`. The library is `open-diagram-rs`. The command crate is `open-diagram-rs-cli` (binary `open-diagram-rs`). The MCP crate is `open-diagram-rs-mcp` (binary `open-diagram-rs-mcp`). `quickstart-consumer` is `publish = false`.
-2. Run `cargo test --workspace --all-features`, then `cargo clippy --workspace --all-targets --all-features -- -D warnings`, then `cargo audit`.
-3. Done when all three succeed and every picture in `examples::pictures()` still matches the git blob of `docs/images/<name>.svg`.
+1. Edit the crates under `crates/`. The library is `open-diagram`. The command crate is `open-diagram-cli` (binary `open-diagram`). The MCP crate is `open-diagram-mcp` (binary `open-diagram-mcp`). `quickstart-consumer` is `publish = false`.
+2. In this folder, run `cargo test --workspace --all-features --locked`, then `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`, then `cargo fmt --all --check`.
+3. Done when all three pass. The tests include every picture in `examples::pictures()`, compared byte for byte with the committed `docs/images/<name>.svg` at the repository root.
+
+`.github/workflows/rust.yml` at the repository root runs the same checks on Linux and Windows, and `cargo audit` on pushes to `main`.
 
 ## Map
 
 | Path | Role |
 | --- | --- |
-| `crates/open-diagram` | Library. Fonts, templates and three example inputs are inside this package |
+| `crates/open-diagram` | Library. Fonts, templates and three example inputs are inside this package, because a crate publishes only files in its own folder |
 | `crates/open-diagram/src/font.rs` | Inter outlines, advances, GPOS pair kerning |
 | `crates/open-diagram/src/svg.rs` | `Canvas`. Text is outline paths plus a `<title>` |
 | `crates/open-diagram/src/theme.rs` | `Theme`, `Status`, `shade` |
@@ -23,15 +27,11 @@ Rust library and `open-diagram-rs` command. Every label is measured from the bun
 | `crates/open-diagram/src/mermaid.rs` | Mermaid flowchart subset |
 | `crates/open-diagram/src/catalog.rs` | Templates and icon lookup. Bytes are embedded for `cargo install` |
 | `crates/open-diagram/src/render.rs` | `find_chrome`, `svg_to_png` |
-| `crates/open-diagram/src/examples.rs` | Picture builders. The golden test renders these |
+| `crates/open-diagram/src/examples.rs` | Picture builders. The picture test renders these |
+| `crates/open-diagram/src/behavior.rs` | Behavior tests, including the checks that the crate's example and template copies equal the root ones |
 | `crates/open-diagram-cli` | `draw`, `check`, `describe`, `png`, `new`, hidden `--soundtrack` |
 | `crates/open-diagram-mcp` | stdio MCP server. Tools `format_guide`, `template`, `check`, `describe`, `draw` |
-| `docs/images/` | Committed SVG and PNG oracles |
-| `examples/` | JSON and Mermaid files a person can pass to the command. Copies used by the library live in the crate and the tests require the bytes to match |
-| `.github/workflows/ci.yml` | Test, clippy, rustfmt, and `cargo audit` on pinned runners. Push to `main`, or a pull request after `borrow-checker` approves it |
-| `.github/workflows/crate-provenance.yml` | Reusable build. The package job has no OIDC permission. A second job attests the uploaded `.crate` |
-| `server.json` | MCP Registry metadata for the `open-diagram-rs-mcp` package |
-| `.github/workflows/publish.yml` | Trusted publishing, then the MCP Registry entry |
+| `CHANGELOG.md` | Rust release notes |
 
 ## Invariants
 
@@ -51,26 +51,12 @@ Clippy `pedantic` and `nursery` are warn at priority `-1` in the workspace `Carg
 
 A comment records a constraint the code cannot show. A test that passes by weakening the assertion is a failure.
 
-## Upstream
+## Versions
 
-`upstream` is lukendeasy/open-diagram. Port a commit when it changes a diagram, an error sentence, or the command, and name that commit in the Rust change. `rust-port` keeps the 0.6.0 SVG bytes. This branch, `main`, is where a fix may differ from that snapshot. The pictures in `examples::pictures()` still have to match `docs/images`.
-
-Versions follow upstream. Release `X.Y.Z` only after upstream tags `vX.Y.Z`, and only once every upstream commit up to that tag is ported or named as not ported in a pull request. Changes made only here ship in the next such release. Each release entry in `CHANGELOG.md` names the upstream tag it matches.
-
-## Publishing
-
-Trusted publishing only. The OIDC exchange is `rust-lang/crates-io-auth-action` in `publish.yml`. Do not add a crates.io token to the repo or the environment.
-
-The attested files are the `.crate` packages from the package job in `crate-provenance.yml`. The publish job verifies that attestation for the tag and refuses to continue when a fresh `cargo package --locked --no-verify` digest differs. That repack and `cargo publish --locked --no-verify` do not compile. The registry token stays on the publish step. After upload, the crates.io index checksum must equal the attested digest. Release workflows do not restore a build cache. `quickstart-consumer` is not published.
-
-After `open-diagram-rs-mcp` is on crates.io, the same tag runs `mcp-publisher login github-oidc` and publishes `server.json`. The registry name is `io.github.Orrae-Labs/open-diagram-rs`. `server.json` and the three published crate versions use the same version number. The MCP crate README carries the visible `mcp-name:` line the registry checks.
-
-The library license field is `MIT AND OFL-1.1 AND Apache-2.0 AND CC-BY-ND-2.0`. Azure artwork also keeps Microsoft's icon terms, which are not SPDX. Leave those identifiers in place.
-
-Push this tree to `git@github.com:Orrae-Labs/open-diagram-rs.git`. The remote named `origin` in a checkout that still tracks `Orrae-Labs/open-diagram` is the Python mirror. Leave it unchanged.
+The three published crates and the path dependencies between them carry one version. The library license field is `MIT AND OFL-1.1 AND Apache-2.0 AND CC-BY-ND-2.0`. Azure artwork also keeps Microsoft's icon terms, which are not SPDX. Leave those identifiers in place.
 
 ## MCP
 
-`open-diagram-rs-mcp` speaks MCP over stdio. Its tools are `format_guide`, `template`, `check`, `describe`, and `draw`. Input is JSON or Mermaid. Files go in the folder named by `--out`, `$OPEN_DIAGRAM_RS_OUT`, or `./open-diagram-rs`. When `skills/` is visible, or `$OPEN_DIAGRAM_RS_SKILLS` points at it, the SDK skill catalog serves those folders and the server advertises Skills over MCP (`io.modelcontextprotocol/skills`, directory read included). The skill files are found from the checkout or from that variable. Host setup is in `docs/agents.md`.
+`open-diagram-mcp` speaks MCP over stdio. Its tools are `format_guide`, `template`, `check`, `describe`, and `draw`. Input is JSON or Mermaid. Files go in the folder named by `--out`, `$OPEN_DIAGRAM_OUT`, or `./open-diagram`. When the root `skills/` folder is visible, or `$OPEN_DIAGRAM_SKILLS` points at a skills folder, the SDK skill catalog serves those folders and the server advertises Skills over MCP (`io.modelcontextprotocol/skills`, directory read included).
 
 The command reads `.json`, `.mmd`, and `.mermaid`. It does not run a `.py` file. A Rust picture is a function that returns `Result<Diagram, DiagramError>`. `examples::pictures` and `quickstart-consumer` are that function.

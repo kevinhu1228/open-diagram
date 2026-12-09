@@ -5,10 +5,11 @@ read [`skills/open-diagram/SKILL.md`](skills/open-diagram/SKILL.md) instead.
 
 ## What this is
 
-A pure-Python library that turns a short script into a dense architecture diagram (SVG, plus PNG through a headless
-browser). Its core promise: every label is measured from the font before anything is placed, and the build reports
-layout problems as plain sentences that name the parts involved, so an agent can fix them without looking at the
-picture. Preserve that promise in every change.
+A Python library that turns a short script into a dense architecture diagram (SVG, plus PNG through a headless
+browser). A Rust version in `rust/` reads the same JSON and Mermaid and writes the same SVG bytes; see "Python and
+Rust" below and [`rust/AGENTS.md`](rust/AGENTS.md). Its core promise: every label is measured from the font before
+anything is placed, and the build reports layout problems as plain sentences that name the parts involved, so an
+agent can fix them without looking at the picture. Preserve that promise in every change.
 
 ## Commands
 
@@ -21,8 +22,17 @@ python3 -m build                                               # sdist and wheel
 PYTHONPATH=src python3 -m open_diagram check examples/*.py examples/*.json examples/*.mmd   # the CLI, without installing
 ```
 
+Rust, run inside `rust/` (needs Rust 1.100; `rust/rust-toolchain.toml` selects it):
+
+```bash
+cargo test --workspace --all-features --locked                                  # includes every picture, byte for byte
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo fmt --all --check
+```
+
 PNG output needs Chrome, Chromium or Edge; set `CHROME` to the binary if `find_chrome()` misses it. SVG output never
-needs a browser. CI (`.github/workflows/test.yml`) runs the tests on Linux and Windows, Python 3.10 and 3.14.
+needs a browser. CI (`.github/workflows/test.yml`) runs the tests on Linux and Windows, Python 3.10 and 3.14;
+`.github/workflows/rust.yml` runs the Rust checks on Linux and Windows, and `cargo audit` on pushes to `main`.
 
 ## Map
 
@@ -53,6 +63,23 @@ needs a browser. CI (`.github/workflows/test.yml`) runs the tests on Linux and W
 | `.github/workflows/diagrams.yml` | Runs that action on this repo's examples (`uses: ./`) |
 | `tests/test_open_diagram.py` | unittest suite; `EXAMPLES` lists every example that must build with zero problems |
 | `tests/test_cloud.py` | Resource measurement/attachment, enclosure nesting/styles, template checks, and byte-identical existing SVGs |
+| `rust/` | The Rust workspace: the `open-diagram` library crate, the `open-diagram-cli` crate (the `open-diagram` command) and the `open-diagram-mcp` crate (the MCP server). Its own map and rules are in `rust/AGENTS.md` |
+| `docs/rust.md` | The Rust reference: install lines, how the command and server differ from Python's, and the library API |
+
+## Python and Rust
+
+The two versions must draw the same bytes from the same input.
+
+- The Rust tests render every picture in `rust/crates/open-diagram/src/examples.rs` and compare it, byte for byte, with
+  the committed `docs/images/<name>.svg`. A Python change that alters a picture fails the Rust tests until `rust/`
+  draws the same picture.
+- A change to a picture, a problem message, a JSON key, the Mermaid subset, a command or an MCP tool goes into `src/`
+  and `rust/` in the same change. Python-only features stay Python-only: `.py` scripts and the `mcp` command.
+- A crate publishes only files inside its own folder, so `rust/crates/open-diagram/` keeps copies of the fonts, the
+  templates and their icons, and `examples/email_delivery.json`, `release_cycle.json` and `signup_flow.mmd`. The
+  Rust tests fail when an example or template JSON copy differs from the root file. When you change one, copy it.
+- A new example picture needs a builder in `examples.rs` and an entry in `examples::pictures()`, as well as the
+  Python script.
 
 ## How a build flows
 
@@ -142,9 +169,14 @@ including nested containers. Keep section headings clear of connections in the t
    PyPI through trusted publishing (no token), then its `registry` job lists the version in the MCP Registry from
    `server.json`, signed in through GitHub (no token). The registry checks the `mcp-name` line in the README that
    PyPI shows, so keep that line. PyPI never accepts the same version twice; fix forward with a new patch version.
+4. The release workflow publishes the Python package only. The Rust crates are not on crates.io; people install them
+   from this repository with `cargo install --git`. Keep the version in the three `rust/crates/*/Cargo.toml` files,
+   and in their path dependencies on `open-diagram`, the same as the Python version, and add an entry to
+   `rust/CHANGELOG.md`.
 
 ## Done means
 
 - `python3 -m unittest discover -s tests` passes.
+- In `rust/`, `cargo test`, `cargo clippy -- -D warnings` and `cargo fmt --check` pass (full commands above).
 - Every example builds with `0 layout problem(s)` and the committed pictures match the code.
 - README, `docs/`, SKILL.md and this file still describe the code as it is.

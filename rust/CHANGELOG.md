@@ -1,5 +1,15 @@
 # Changelog
 
+Versions up to 0.6.3 were published from Orrae-Labs/open-diagram-rs as the `open-diagram-rs`, `open-diagram-rs-cli` and `open-diagram-rs-mcp` crates.
+
+## Unreleased
+
+- The Rust code moved into lukendeasy/open-diagram, beside the Python package, under `rust/`. Its history came with it.
+- The crates are renamed `open-diagram`, `open-diagram-cli` and `open-diagram-mcp`, and the library is imported as `open_diagram`. The commands are `open-diagram` and `open-diagram-mcp`, the same names the Python package installs.
+- The MCP server reads `OPEN_DIAGRAM_OUT`, `OPEN_DIAGRAM_ICONS` and `OPEN_DIAGRAM_SKILLS`, writes to `./open-diagram` by default, reports its name as `open-diagram`, and offers the skill in `skills/open-diagram`.
+- `serde_json` is now 1.0.157 or later and `serde` 1.0.230. This fixes RUSTSEC-2026-0650, where parsing a deeply nested JSON value could overflow the stack, and RUSTSEC-2026-0649 and RUSTSEC-2026-0659. TJ Challstrom found them in Orrae-Labs/open-diagram-rs PR 21.
+- The tests compare every picture with the root `docs/images`, the same files the Python tests check. A new test fails when a template the crate carries differs from the one in the root `templates/` folder.
+
 ## 0.6.3
 
 This release comes before open-diagram has a 0.6.3. It has every open-diagram change up to 3d281382eeae250069fdd19e6b72546cc2d95834, which is everything open-diagram 0.6.2 has, plus the fixes made after it. If open-diagram's own 0.6.3 adds more, those changes ship in a later version here.

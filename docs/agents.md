@@ -35,6 +35,8 @@ amp mcp add open-diagram -- uvx open-diagram mcp
 
 Without uv: `pip install open-diagram`, then use `open-diagram` as the command and `mcp` as its first argument. Setups made before 0.6.2 with `--from "open-diagram[mcp]" open-diagram-mcp` keep working. uv keeps a copy of what it downloaded; to pick up a new release, add `--refresh` once after `uvx`.
 
+The Rust version of the server, `open-diagram-mcp`, has the same tools and options; its setup is in [rust.md](rust.md).
+
 | Action | What the AI gets |
 | --- | --- |
 | `format_guide` | A JSON example to copy, every key, Mermaid support, and how to fix each kind of problem |

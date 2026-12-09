@@ -22,6 +22,8 @@ For the newest unreleased code: `pip install git+https://github.com/lukendeasy/o
 
 open-diagram needs Python 3.10 or later. pip installs the two packages it uses, fontTools and the MCP toolkit, for you. To make PNG files it also needs Google Chrome, Chromium or Microsoft Edge. If yours is not in the usual place, set the `CHROME` environment variable to its path. The SVG is always written, browser or not.
 
+**Rust:** `cargo install open-diagram-cli --git https://github.com/lukendeasy/open-diagram --locked` installs the same `open-diagram` command, built from [rust/](https://github.com/lukendeasy/open-diagram/tree/main/rust). It reads JSON and Mermaid and draws the same picture as the Python package, byte for byte. The Rust library and MCP server are in [docs/rust.md](https://github.com/lukendeasy/open-diagram/blob/main/docs/rust.md).
+
 For AI apps that use MCP, such as Claude Code: `claude mcp add open-diagram -- uvx open-diagram mcp`. Claude Desktop, Cursor, Amp, the agent skill and the apps it has been tested with are in [AI agents](https://github.com/lukendeasy/open-diagram/blob/main/docs/agents.md), with [a block to paste into your project's AGENTS.md](https://github.com/lukendeasy/open-diagram/blob/main/docs/agents.md#tell-your-coding-agent-about-open-diagram) so your coding agent knows how to draw and check a diagram.
 
 ## Quick start
@@ -114,6 +116,8 @@ Issues and pull requests are welcome.
    for f in examples/*.py; do PYTHONPATH=src python3 "$f"; done
    ```
 
+   The Rust tests in [`rust/`](https://github.com/lukendeasy/open-diagram/tree/main/rust) compare their output with the same SVG files, so a change that alters a picture needs the same change in `rust/`. To run them, run `cargo test --workspace --all-features` in `rust/`.
+
 5. Open the pull request. Say what changed and why, and attach a picture if the change alters how diagrams look.
 
 New examples use an invented organization, never real company names, logos or data. To add or update a cloud icon, follow "Sources, family versions and attribution" in the [cloud-icons skill](https://github.com/lukendeasy/open-diagram/blob/main/skills/cloud-icons/SKILL.md): each new address must point to a fixed version of the file and return an SVG.
@@ -124,8 +128,9 @@ Contributions are released under the MIT license, like the rest of the project.
 
 - **Creator:** [Luke Deasy](https://github.com/lukendeasy)
 - **Founding contributor:** [Scott Williams](https://github.com/scotttenex)
+- **Rust version:** [TJ Challstrom](https://github.com/borrow-checker)
 
-Their backgrounds are on the [About page](https://open-diagram.dev/about.html).
+Luke's and Scott's backgrounds are on the [About page](https://open-diagram.dev/about.html).
 
 ## Soundtrack
 

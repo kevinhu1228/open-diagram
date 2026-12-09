@@ -16,9 +16,10 @@ fn bundled(path: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(path)
 }
 
+/// A file at the root of the repository, which also holds the Python package: `examples/`, `docs/images/`, `templates/`.
 fn workspace(path: &str) -> Option<PathBuf> {
     let file = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
+        .join("../../..")
         .join(path);
     file.exists().then_some(file)
 }
@@ -1420,6 +1421,30 @@ fn the_template_catalog_lists_the_files_on_disk() {
         err.contains("no template named 'nope'; templates: aws_etl"),
         "{err}"
     );
+}
+
+#[test]
+fn bundled_templates_match_the_python_copies() {
+    // The crate carries its own copy of the JSON templates so `cargo package` includes them.
+    // Inside the repository, each copy must equal the one the Python package ships in templates/.
+    if workspace("templates").is_none() {
+        return;
+    }
+    for entry in std::fs::read_dir(bundled("templates"))
+        .unwrap_or_else(|err| panic!("{err}"))
+        .flatten()
+    {
+        let path = entry.path();
+        if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+            continue;
+        }
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        let shared = workspace(&format!("templates/{name}"))
+            .unwrap_or_else(|| panic!("templates/{name} is missing beside the Python package"));
+        let left = std::fs::read(&path).unwrap_or_else(|err| panic!("{err}"));
+        let right = std::fs::read(shared).unwrap_or_else(|err| panic!("{err}"));
+        assert_eq!(left, right, "templates/{name}");
+    }
 }
 
 #[test]

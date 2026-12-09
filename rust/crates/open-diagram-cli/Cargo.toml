@@ -1,10 +1,11 @@
 [package]
-name = "open-diagram-rs-cli"
+name = "open-diagram-cli"
 version = "0.6.3"
 authors.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+homepage.workspace = true
 repository.workspace = true
 description = "Draw and check architecture diagrams from JSON or Mermaid."
 readme = "README.md"
@@ -15,13 +16,13 @@ categories = ["command-line-utilities", "visualization"]
 workspace = true
 
 [[bin]]
-name = "open-diagram-rs"
+name = "open-diagram"
 path = "src/main.rs"
 
 [dependencies]
 clap = { workspace = true, features = ["derive"] }
 indexmap.workspace = true
-open-diagram-rs = { path = "../open-diagram", version = "0.6.3" }
+open-diagram = { path = "../open-diagram", version = "0.6.3" }
 serde_json.workspace = true
 
 [dev-dependencies]

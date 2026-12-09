@@ -1,10 +1,11 @@
 [package]
-name = "open-diagram-rs"
+name = "open-diagram"
 version = "0.6.3"
 authors.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+homepage.workspace = true
 repository.workspace = true
 description.workspace = true
 readme = "README.md"

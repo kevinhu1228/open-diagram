@@ -1,4 +1,4 @@
-//! Stdio MCP server for open-diagram-rs.
+//! Stdio MCP server for open-diagram.
 //!
 //! [`DiagramServer`] serves `format_guide`, `template`, `check`, `describe`, and `draw`.
 

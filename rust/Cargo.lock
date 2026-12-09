@@ -721,7 +721,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
-name = "open-diagram-rs"
+name = "open-diagram"
 version = "0.6.3"
 dependencies = [
  "base64",
@@ -734,23 +734,23 @@ dependencies = [
 ]
 
 [[package]]
-name = "open-diagram-rs-cli"
+name = "open-diagram-cli"
 version = "0.6.3"
 dependencies = [
  "clap",
  "indexmap",
- "open-diagram-rs",
+ "open-diagram",
  "parking_lot",
  "serde_json",
 ]
 
 [[package]]
-name = "open-diagram-rs-mcp"
+name = "open-diagram-mcp"
 version = "0.6.3"
 dependencies = [
  "base64",
  "clap",
- "open-diagram-rs",
+ "open-diagram",
  "rmcp",
  "schemars",
  "serde",
@@ -859,7 +859,7 @@ checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 name = "quickstart-consumer"
 version = "0.6.3"
 dependencies = [
- "open-diagram-rs",
+ "open-diagram",
 ]
 
 [[package]]

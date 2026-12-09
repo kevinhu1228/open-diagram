@@ -1,15 +1,15 @@
-# open-diagram-rs
+# open-diagram
 
 A command that draws architecture diagrams from JSON or Mermaid and checks their layout.
 
 ```bash
-cargo install open-diagram-rs-cli --locked
+cargo install open-diagram-cli --locked
 ```
 
 ```bash
-open-diagram-rs new azure_web_app
-open-diagram-rs check azure_web_app.json
-open-diagram-rs draw azure_web_app.json
+open-diagram new azure_web_app
+open-diagram check azure_web_app.json
+open-diagram draw azure_web_app.json
 ```
 
 | Command | What it does |
@@ -22,6 +22,6 @@ open-diagram-rs draw azure_web_app.json
 
 PNG output needs Chrome, Chromium or Edge. If the command can't find yours, set `CHROME` to its path.
 
-The command is built on the `open-diagram-rs` library crate. It embeds that crate's fonts and cloud icons, which keep the licenses listed there.
+The command is built on the `open-diagram` library crate. It embeds that crate's fonts and cloud icons, which keep the licenses listed there.
 
-Documentation: <https://github.com/Orrae-Labs/open-diagram-rs/blob/main/docs/cli.md>
+Documentation: <https://github.com/lukendeasy/open-diagram/blob/main/docs/cli.md>

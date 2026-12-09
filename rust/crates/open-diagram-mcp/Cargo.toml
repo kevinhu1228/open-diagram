@@ -1,10 +1,11 @@
 [package]
-name = "open-diagram-rs-mcp"
+name = "open-diagram-mcp"
 version = "0.6.3"
 authors.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+homepage.workspace = true
 repository.workspace = true
 description = "MCP server that draws architecture diagrams from JSON or Mermaid."
 readme = "README.md"
@@ -15,17 +16,17 @@ categories = ["command-line-utilities", "visualization"]
 workspace = true
 
 [lib]
-name = "open_diagram_rs_mcp"
+name = "open_diagram_mcp"
 path = "src/lib.rs"
 
 [[bin]]
-name = "open-diagram-rs-mcp"
+name = "open-diagram-mcp"
 path = "src/main.rs"
 
 [dependencies]
 base64.workspace = true
 clap = { workspace = true, features = ["derive"] }
-open-diagram-rs = { path = "../open-diagram", version = "0.6.3" }
+open-diagram = { path = "../open-diagram", version = "0.6.3" }
 rmcp = { workspace = true, features = ["transport-io", "skills-fs"] }
 schemars.workspace = true
 serde = { workspace = true, features = ["derive"] }

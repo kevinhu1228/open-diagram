@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "open-diagram-rs": {
+      "command": "open-diagram-rs-mcp",
+      "args": ["--out", "./open-diagram-rs"]
+    }
+  }
+}

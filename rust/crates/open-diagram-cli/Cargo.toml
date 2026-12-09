@@ -1,0 +1,28 @@
+[package]
+name = "open-diagram-rs-cli"
+version = "0.6.3"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "Draw and check architecture diagrams from JSON or Mermaid."
+readme = "README.md"
+keywords = ["diagram", "svg", "architecture", "mermaid", "cli"]
+categories = ["command-line-utilities", "visualization"]
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "open-diagram-rs"
+path = "src/main.rs"
+
+[dependencies]
+clap = { workspace = true, features = ["derive"] }
+indexmap.workspace = true
+open-diagram-rs = { path = "../open-diagram", version = "0.6.3" }
+serde_json.workspace = true
+
+[dev-dependencies]
+parking_lot = "0.13"
